@@ -1,0 +1,321 @@
+% Compile with XeLaTeX (needs the Arial and Consolas fonts that come with Windows):
+%   xelatex report.tex   (run twice for the table of contents)
+\documentclass[11pt,a4paper]{article}
+
+% ---------- Edit these placeholders ----------
+\newcommand{\groupno}{[Group No.]}
+\newcommand{\studentA}{[Student Name 1] ([Student ID])}
+\newcommand{\studentB}{[Student Name 2] ([Student ID])}
+\newcommand{\lecturer}{[Lecturer Name]}
+\newcommand{\reportdate}{1 December 2026}
+% ---------------------------------------------
+
+\usepackage[top=3.1cm,bottom=2.2cm,left=2cm,right=2cm,headheight=1.5cm,headsep=0.35cm,footskip=1.0cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Arial}
+\setsansfont{Arial}
+\setmonofont{Consolas}[Scale=0.95]
+\usepackage[english]{babel}
+\usepackage{xcolor}
+\definecolor{fhblue}{HTML}{00649C}
+\definecolor{fhgreen}{HTML}{8BB31D}
+\definecolor{fhgrey}{HTML}{72777A}
+\definecolor{codebg}{HTML}{F6F7F8}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[titles]{tocloft}
+\usepackage{caption}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage[hyphens]{url}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=fhblue]{hyperref}
+
+% ---------- Body text (FHTW template: Arial 11 pt, 8 pt after paragraphs) ----------
+\linespread{1.08}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{8pt}
+\raggedright
+\setlist{nosep,leftmargin=1.6em}
+
+% ---------- Header (logo) and footer (page number right) ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\includegraphics[width=2.6cm]{figures/fhtw_logo_cropped.png}}
+\fancyfoot[R]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[L]{\includegraphics[width=2.6cm]{figures/fhtw_logo_cropped.png}}\fancyfoot[R]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ---------- Headings (blue, not bold, large as in the template; unnumbered) ----------
+\setcounter{secnumdepth}{0}
+\newcommand{\headingone}{\fontsize{36}{40}\selectfont\color{fhblue}}
+\titleformat{\section}{\headingone}{}{0pt}{}
+\titlespacing*{\section}{0pt}{6pt}{0pt}
+\titleformat{\subsection}{\fontsize{24}{28}\selectfont\color{fhblue}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{6pt}{0pt}
+\titleformat{\subsubsection}{\fontsize{18}{22}\selectfont\color{fhblue}}{}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{4pt}{0pt}
+
+% ---------- Table of contents / list of figures ----------
+\renewcommand{\cfttoctitlefont}{\headingone}
+\renewcommand{\cftloftitlefont}{\headingone}
+\setlength{\cftbeforetoctitleskip}{0pt}
+\setlength{\cftbeforeloftitleskip}{0pt}
+\setlength{\cftaftertoctitleskip}{8pt}
+\setlength{\cftafterloftitleskip}{4pt}
+\renewcommand{\cftsecfont}{\normalfont}
+\renewcommand{\cftsecpagefont}{\normalfont}
+\renewcommand{\cftsecleader}{\hfill}
+\renewcommand{\cftsubsecleader}{\hfill}
+\renewcommand{\cftfigleader}{\hfill}
+\setlength{\cftbeforesecskip}{5pt}
+\setlength{\cftsubsecindent}{1.2em}
+\setlength{\cftfigindent}{0pt}
+\renewcommand{\cftfigpresnum}{Figure~}
+\renewcommand{\cftfigaftersnum}{:}
+\setlength{\cftfignumwidth}{5.6em}
+
+% ---------- Captions (italic, 10 pt, left, below the object) ----------
+\captionsetup{font={it,small},labelsep=colon,justification=raggedright,singlelinecheck=false,skip=6pt}
+
+% ---------- Tables ----------
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+% ---------- Code listings ----------
+\lstdefinestyle{arduino}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{fhblue}\bfseries,
+  morekeywords={uint8_t,uint16_t,int16_t,size_t,Packet},
+  stringstyle=\color{fhgreen!60!black},
+  commentstyle=\color{fhgrey}\itshape,
+  numbers=left, numberstyle=\tiny\color{fhgrey}, numbersep=6pt,
+  backgroundcolor=\color{codebg}, frame=single, rulecolor=\color{fhgrey!50},
+  xleftmargin=1.6em, framexleftmargin=1.4em,
+  breaklines=true, columns=fullflexible, keepspaces=true,
+  showstringspaces=false, tabsize=2, captionpos=b,
+  aboveskip=6pt, belowskip=2pt
+}
+\lstset{style=arduino}
+\renewcommand{\lstlistingname}{Listing}
+
+\begin{document}
+
+% ================= Title (FHTW "Titel" style) =================
+{\fontsize{40}{44}\selectfont\bfseries\color{fhblue}Data Exchange and System Expansion\par}
+\vspace{4pt}
+{\large I²C communication between two microcontrollers\par}
+\vspace{4pt}
+Laboratory Exercise MME1 -- BIMED, Lab 2 (Digital) -- Group report
+
+\begin{tabularx}{\textwidth}{|l|L|}
+\hline
+Group     & \groupno \\ \hline
+Students  & \studentA, \studentB \\ \hline
+Lecturer  & \lecturer \\ \hline
+Date      & \reportdate \\ \hline
+\end{tabularx}
+
+\textbf{Summary.} We connected two Seeed XIAO RP2350 boards over I²C. One board sends a small 9-byte
+packet with SpO2, heart rate, distance and speed every 500\,ms, and the other one receives it, checks it and
+prints it. We tested both directions, and every packet came through complete, in order and with a correct
+checksum.
+
+\tableofcontents
+
+% ================= Introduction =================
+\section{Introduction}
+In Assignment 2 we each built a system that measures SpO2, heart rate (HR), and the distance and speed of
+an object. This time we put two of these systems together: one microcontroller sends its data, and the other
+one receives it and shows it. The task said we had to use I²C for this and be able to switch the direction
+with serial commands.
+
+I²C only needs two wires: SDA for the data and SCL for the clock. Both lines are open-drain, so they need
+pull-up resistors. The master always starts a transfer and talks to a slave through a 7-bit address [1].
+
+Our goals were simple: design a small packet format for the four values, write a sender and a receiver,
+and check that the data gets through correctly in both directions.
+
+% ================= Methods =================
+\section{Methods}
+We worked in five steps. First, we picked the pins for the link. Then we designed the packet. After that,
+we wrote the sender and receiver code. Next, we checked the wiring with a small pin-check program. Finally,
+we ran the link in both directions and recorded what both boards printed.
+
+\subsection{Hardware and software setup}
+We put two Seeed XIAO RP2350 boards [2], [3] on one breadboard (Figure 1) and plugged each one into the
+PC with its own USB cable. This gives each board power and its own serial monitor.
+
+Then we chose the pins. We kept the labelled SDA/SCL pins (D4/D5) free on purpose, because each board's
+MAX30102 sensor needs them. Both sensors have the same address (0x57), so they can't share a bus with
+the link. Instead, we used the RP2350's second I²C controller (I2C0) on D6 and D7. In the end, only three
+wires go between the boards (Table 1).
+
+\noindent
+\begin{minipage}[c]{0.22\textwidth}
+  \includegraphics[width=\linewidth]{figures/setup_photo.png}
+  \captionof{figure}{Our breadboard setup with the two boards and the I²C wires}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.74\textwidth}
+  \begin{tabularx}{\linewidth}{|l|l|l|L|}
+  \hline
+  Signal & Board A    & Board B    & RP2350 pin \\ \hline
+  SDA    & D6         & D6         & GPIO0, I2C0 SDA \\ \hline
+  SCL    & D7         & D7         & GPIO1, I2C0 SCL \\ \hline
+  GND    & GND        & GND        & common ground \\ \hline
+  \end{tabularx}
+  \captionof{table}{Wiring of the I²C link}
+
+  We wrote the code in Arduino C++ with the Arduino-Pico core 6.4.0 [4] and its \texttt{Wire} library [5],
+  and we compiled and uploaded it with Arduino CLI 1.6.0 [6]. The bus runs at 100\,kHz (standard mode). We
+  just used the RP2350's internal pull-ups, which the \texttt{Wire} library turns on.
+\end{minipage}
+
+\subsection{Protocol design}
+Next, we designed the packet. The sender is the I²C master. Every 500\,ms it writes one packet to the
+receiver at address 0x42: START, the address with the write bit, the 9 data bytes, and STOP (Figure 2).
+We send all values as integers in fixed units, so we don't need floats. Values with two bytes are
+little-endian. Table 2 lists all fields.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[font=\small,
+  byte/.style={draw,minimum height=1.0cm,align=center,inner sep=1pt,fill=codebg},
+  frame/.style={draw,minimum height=0.6cm,align=center,inner sep=2pt}]
+  \def\u{1.85}
+  \foreach \x/\w/\t/\i in {0/1/{0xA5\\start}/0, 1/1/{seq}/1, 2/1/{SpO2\\{[\%]}}/2, 3/1/{HR\\{[bpm]}}/3,
+                           4/2/{Distance\\{[mm]}}/4--5, 6/2/{Speed\\{[mm/s]}}/6--7, 8/1/{XOR\\sum}/8}{
+    \node[byte,text width=\w*\u cm-4pt,minimum width=\w*\u cm,anchor=south west] at (\x*\u,0) {\t};
+    \node[font=\scriptsize,color=fhgrey] at ({(\x+\w/2)*\u},1.25) {byte \i};
+  }
+  \node[frame,anchor=north west,minimum width=1*\u cm] (s) at (0,-0.4) {START};
+  \node[frame,anchor=west,minimum width=1.5*\u cm,right=0pt of s] (a) {0x42 + W};
+  \node[frame,anchor=west,minimum width=5.5*\u cm,right=0pt of a,fill=codebg] (d) {9 data bytes (packet above)};
+  \node[frame,anchor=west,minimum width=1*\u cm,right=0pt of d] {STOP};
+\end{tikzpicture}
+\caption{Packet layout (top) and I²C write transaction (bottom)}
+\end{figure}
+
+\begin{table}[h]
+\begin{tabularx}{\textwidth}{|l|l|l|L|}
+\hline
+Byte  & Field              & Type      & Meaning \\ \hline
+0     & \texttt{start}     & uint8     & frame marker, always 0xA5 \\ \hline
+1     & \texttt{seq}       & uint8     & packet counter (0--255), shows lost packets \\ \hline
+2     & \texttt{spo2}      & uint8     & oxygen saturation in \% \\ \hline
+3     & \texttt{hr}        & uint8     & heart rate in beats per minute \\ \hline
+4--5  & \texttt{dist\_mm}  & uint16    & distance in mm \\ \hline
+6--7  & \texttt{speed\_mms}& int16     & speed in mm/s (the sign gives the direction) \\ \hline
+8     & \texttt{checksum}  & uint8     & XOR of bytes 0--7 \\ \hline
+\end{tabularx}
+\caption{Fields of the 9-byte packet}
+\end{table}
+
+On the receiving side, we only accept a packet if exactly 9 bytes arrived, the first byte is 0xA5, and the
+XOR of bytes 0--7 matches byte 8. We also watch the sequence number: if it jumps, we know we lost packets.
+Every good packet gets printed on the serial monitor and toggles the LED.
+
+To switch the direction, we gave each board one-letter serial commands (Table 3). For the tests, both
+boards ran one program that has both roles. To flip the direction, we set both boards to idle, then made
+the old sender the receiver and the old receiver the sender.
+
+\begin{table}[h]
+\begin{tabularx}{\textwidth}{|l|L|l|L|}
+\hline
+\texttt{S} & become the receiver (I²C slave at 0x42) & \texttt{M} & become the sender (I²C master) \\ \hline
+\texttt{I} & stop and release the bus (idle) & \texttt{X} & scan the bus and list the found addresses \\ \hline
+\end{tabularx}
+\caption{Serial commands for choosing the role of a board}
+\end{table}
+
+\subsection{Implementation and testing}
+Then we wrote the sender (Listing 1) and the receiver (Listing 2) as two short programs that share the
+same packet struct and checksum function. The receiver only copies the bytes inside the I²C receive
+interrupt and does the checking and printing in the main loop, so the interrupt stays short. For now, the
+sender uses test values that change with every packet. In the full system, we replace them with the real
+MAX30102 and ultrasonic readings.
+
+Before testing the link, we checked the wiring with a small pin-check program. One board pulls a single
+pin low, and the other board reports which of its pins go low too, so we can see which pins are really
+connected. After that, we set one board to receiver and the other to sender, ran a bus scan after a few
+seconds and recorded the serial output of both boards. Finally, we swapped the roles and did the same
+again.
+
+\lstinputlisting[caption={Sender (I²C master)}]{../report_code/sender/sender.ino}
+
+\lstinputlisting[caption={Receiver (I²C slave)}]{../report_code/receiver/receiver.ino}
+
+% ================= Results =================
+\section{Results}
+The final pin check showed exactly the link we wanted: D6--D6 and D7--D7, and no other connection between
+the boards. In both directions, the bus scan found the receiver at address 0x42. Table 4 shows the transfer
+results. Every packet arrived, and every value the receiver printed matched what the sender sent
+(Listing 3).
+
+\begin{table}[h]
+\begin{tabularx}{\textwidth}{|L|l|l|l|l|}
+\hline
+Direction                     & Sent & Received & Checksum errors & Lost packets \\ \hline
+Board A (COM7) $\rightarrow$ Board B (COM9) & 15 & 15 & 0 & 0 \\ \hline
+Board B (COM9) $\rightarrow$ Board A (COM7) & 15 & 15 & 0 & 0 \\ \hline
+\end{tabularx}
+\caption{Transfer test in both directions (100\,kHz, one packet every 500\,ms)}
+\end{table}
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language={},caption={Part of the serial output of the sender (top) and the receiver (bottom)},numbers=none]
+TX seq=3  SpO2=98%  HR=73  Dist=1003mm  Speed=-47mm/s  -> sent OK
+TX seq=4  SpO2=95%  HR=74  Dist=1004mm  Speed=-46mm/s  -> sent OK
+
+RX seq=3  SpO2=98%  HR=73  Dist=1003mm  Speed=-47mm/s  checksum OK
+RX seq=4  SpO2=95%  HR=74  Dist=1004mm  Speed=-46mm/s  checksum OK
+\end{lstlisting}
+\end{minipage}
+
+% ================= Discussion =================
+\section{Discussion}
+The link worked without a single error in both directions. Thanks to the start byte, the checksum and the
+sequence number, it's easy to spot a broken or missing packet. Sending 9 bytes every 500\,ms barely uses
+the 100\,kHz bus, so there's plenty of room for faster updates.
+
+\textbf{Challenges.} Our first test didn't work: the sender never got an acknowledge from the receiver
+(error code 4 from the \texttt{Wire} library). The reason was that one board sat upside down on the
+breadboard, so its pins were mirrored. Our pin-check program showed that SDA and SCL were crossed (D6 to D7
+and D7 to D6). Once we swapped the two wires, the link worked right away. The pin check also showed that
+pin D5 on board B was tied to a supply rail by a wrong wire. We need that pin for the MAX30102, so this wire
+has to go.
+
+\textbf{Limitations and next steps.} We only tested with test values, not live sensor data, and we only
+used the internal pull-ups. For longer wires, external 4.7\,k$\Omega$ resistors to 3.3\,V are a good idea.
+Next, we want to send the real MAX30102 and ultrasonic values, show them on the SPI display, and add a
+command that tells the other board to switch roles, so that one command is enough to flip the direction.
+
+% ================= Lists =================
+\addcontentsline{toc}{section}{List of Figures}
+\listoffigures
+
+\renewcommand{\refname}{References}
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+\footnotesize
+\bibitem{i2c} NXP Semiconductors, ``UM10204 I²C-bus specification and user manual,'' Rev. 7.0, Oct. 2021.
+  [Online]. Available: \url{https://www.nxp.com/docs/en/user-guide/UM10204.pdf}. [Accessed: Dec. 1, 2026].
+\bibitem{rp2350} Raspberry Pi Ltd., ``RP2350 Datasheet,'' [Online]. Available:
+  \url{https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf}. [Accessed: Dec. 1, 2026].
+\bibitem{xiao} Seeed Studio, ``Getting started with Seeed Studio XIAO RP2350,'' [Online]. Available:
+  \url{https://wiki.seeedstudio.com/getting-started-xiao-rp2350/}. [Accessed: Dec. 1, 2026].
+\bibitem{pico} E. F. Philhower III, ``Arduino-Pico: Arduino core for RP2040 and RP2350 boards,'' v6.4.0,
+  GitHub. [Online]. Available: \url{https://github.com/earlephilhower/arduino-pico}. [Accessed: Dec. 1, 2026].
+\bibitem{wire} E. F. Philhower III, ``Wire (I2C master and slave),'' Arduino-Pico documentation. [Online].
+  Available: \url{https://arduino-pico.readthedocs.io/en/latest/wire.html}. [Accessed: Dec. 1, 2026].
+\bibitem{cli} Arduino, ``Arduino CLI,'' v1.6.0, GitHub. [Online]. Available:
+  \url{https://github.com/arduino/arduino-cli}. [Accessed: Dec. 1, 2026].
+\end{thebibliography}
+
+\end{document}
